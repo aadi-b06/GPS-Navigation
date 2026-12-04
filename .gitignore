@@ -1,0 +1,9 @@
+build/
+*.exe
+*.o
+*.obj
+*.pdb
+.vscode/
+.DS_Store
+Thumbs.db
+backend/include/asio.zip

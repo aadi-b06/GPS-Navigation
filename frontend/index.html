@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pune Route Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="map" aria-label="Interactive map of Pune"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Route planner">
+        <header class="sidebar-header">
+            <div class="brand">
+                <h1>Pune Route Planner</h1>
+                <p class="subtitle">Shortest &amp; alternate paths across 20 junctions</p>
+            </div>
+            <button type="button" id="toggle-panel" class="icon-btn mobile-only" aria-label="Collapse panel" aria-expanded="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            </button>
+        </header>
+
+        <div class="panel-body" id="panel-body">
+            <div class="controls">
+                <div class="location-group">
+                    <div class="location-track" aria-hidden="true">
+                        <span class="track-dot origin"></span>
+                        <span class="track-line"></span>
+                        <span class="track-dot destination"></span>
+                    </div>
+
+                    <div class="location-fields">
+                        <div class="field">
+                            <label for="source">From</label>
+                            <select id="source"></select>
+                        </div>
+                        <div class="field">
+                            <label for="destination">To</label>
+                            <select id="destination"></select>
+                        </div>
+                    </div>
+
+                    <button type="button" id="swap-locations" class="swap-btn" title="Swap origin and destination" aria-label="Swap origin and destination">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M7 16V4M7 4L3 8M7 4l4 4"/>
+                            <path d="M17 8v12m0 0l4-4m-4 4l-4-4"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="traffic-control">
+                    <span class="control-label">Traffic condition</span>
+                    <div class="segmented" role="radiogroup" aria-label="Traffic condition">
+                        <button type="button" class="segment active" data-traffic="normal" aria-pressed="true">Normal</button>
+                        <button type="button" class="segment" data-traffic="heavy" aria-pressed="false">
+                            <span class="traffic-indicator" aria-hidden="true"></span>
+                            Heavy (+50%)
+                        </button>
+                    </div>
+                </div>
+
+                <button type="button" id="find-route" class="primary-btn">Find Route</button>
+
+                <div id="status-banner" class="status-banner hidden" role="alert"></div>
+            </div>
+
+            <section id="routes-section" class="routes-section hidden" aria-label="Available routes">
+                <div class="section-header">
+                    <h2>Routes</h2>
+                    <span id="routes-count" class="muted-meta"></span>
+                </div>
+                <div id="route-cards" class="route-cards"></div>
+            </section>
+
+            <section id="route-info" class="route-info hidden" aria-label="Turn-by-turn directions">
+                <div class="section-header">
+                    <h2>Directions</h2>
+                    <span id="selected-summary" class="muted-meta"></span>
+                </div>
+                <ol id="directions" class="timeline"></ol>
+            </section>
+        </div>
+    </aside>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
