@@ -5,8 +5,10 @@
 #include <vector>
 #include <string>
 
+using namespace std;
+
 struct PathResult {
-    std::vector<int> node_ids;
+    vector<int> node_ids;
     double total_distance;
     double total_time;
 };

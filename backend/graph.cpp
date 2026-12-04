@@ -3,19 +3,21 @@
 #include <sstream>
 #include <iostream>
 
-void Graph::addNode(std::shared_ptr<Node> node) {
+using namespace std;
+
+void Graph::addNode(shared_ptr<Node> node) {
     if (node) {
         nodes[node->id] = node;
     }
 }
 
-void Graph::addEdge(std::shared_ptr<Edge> edge) {
+void Graph::addEdge(shared_ptr<Edge> edge) {
     if (edge) {
         adjacency_list[edge->source_id].push_back(edge);
     }
 }
 
-std::shared_ptr<Node> Graph::getNode(int id) const {
+shared_ptr<Node> Graph::getNode(int id) const {
     auto it = nodes.find(id);
     if (it != nodes.end()) {
         return it->second;
@@ -23,8 +25,8 @@ std::shared_ptr<Node> Graph::getNode(int id) const {
     return nullptr;
 }
 
-const std::vector<std::shared_ptr<Edge>>& Graph::getEdges(int node_id) const {
-    static const std::vector<std::shared_ptr<Edge>> empty;
+const vector<shared_ptr<Edge>>& Graph::getEdges(int node_id) const {
+    static const vector<shared_ptr<Edge>> empty;
     auto it = adjacency_list.find(node_id);
     if (it != adjacency_list.end()) {
         return it->second;
@@ -32,7 +34,7 @@ const std::vector<std::shared_ptr<Edge>>& Graph::getEdges(int node_id) const {
     return empty;
 }
 
-std::unordered_map<int, std::shared_ptr<Node>> Graph::getAllNodes() const {
+unordered_map<int, shared_ptr<Node>> Graph::getAllNodes() const {
     return nodes;
 }
 
@@ -40,87 +42,78 @@ bool Graph::nodeExists(int id) const {
     return nodes.count(id) > 0;
 }
 
-void Graph::loadFromCSV(const std::string& nodes_file, const std::string& edges_file) {
-    std::ifstream nodes_stream(nodes_file);
+void Graph::loadFromCSV(const string& nodes_file, const string& edges_file) {
+    ifstream nodes_stream(nodes_file);
     if (!nodes_stream.is_open()) {
-        std::cerr << "Error: Could not open nodes file: " << nodes_file << std::endl;
+        cerr << "Error: Could not open nodes file: " << nodes_file << endl;
         return;
     }
 
-    std::string line;
+    string line;
+    getline(nodes_stream, line); // skip header
 
-    // skip header of nodes.csv
-    std::getline(nodes_stream, line);
-
-    while (std::getline(nodes_stream, line)) {
+    while (getline(nodes_stream, line)) {
         if (line.empty()) continue;
 
-        std::stringstream ss(line);
-        std::string id_str, name, lat_str, lon_str;
+        stringstream ss(line);
+        string id_str, name, lat_str, lon_str;
 
-        std::getline(ss, id_str, ',');
-        std::getline(ss, name, ',');
-        std::getline(ss, lat_str, ',');
-        std::getline(ss, lon_str, ',');
+        getline(ss, id_str, ',');
+        getline(ss, name, ',');
+        getline(ss, lat_str, ',');
+        getline(ss, lon_str, ',');
 
         try {
-            int id = std::stoi(id_str);
-            double lat = std::stod(lat_str);
-            double lon = std::stod(lon_str);
+            int id = stoi(id_str);
+            double lat = stod(lat_str);
+            double lon = stod(lon_str);
 
-            addNode(std::make_shared<Node>(id, name, lat, lon));
+            addNode(make_shared<Node>(id, name, lat, lon));
         }
         catch (...) {
-            std::cerr << "Error parsing node line: " << line << std::endl;
+            cerr << "Error parsing node line: " << line << endl;
         }
     }
 
     nodes_stream.close();
 
-    // Load edges
-    std::ifstream edges_stream(edges_file);
+    ifstream edges_stream(edges_file);
     if (!edges_stream.is_open()) {
-        std::cerr << "Error: Could not open edges file: " << edges_file << std::endl;
+        cerr << "Error: Could not open edges file: " << edges_file << endl;
         return;
     }
 
-    // skip header
-    std::getline(edges_stream, line);
+    getline(edges_stream, line); // skip header
 
-    while (std::getline(edges_stream, line)) {
+    while (getline(edges_stream, line)) {
         if (line.empty()) continue;
 
-        std::stringstream ss(line);
-        std::string src_str, dst_str, dist_str, time_str;
+        stringstream ss(line);
+        string src_str, dst_str, dist_str, time_str;
 
-        std::getline(ss, src_str, ',');
-        std::getline(ss, dst_str, ',');
-        std::getline(ss, dist_str, ',');
-        std::getline(ss, time_str, ',');
+        getline(ss, src_str, ',');
+        getline(ss, dst_str, ',');
+        getline(ss, dist_str, ',');
+        getline(ss, time_str, ',');
 
         try {
-            int src = std::stoi(src_str);
-            int dst = std::stoi(dst_str);
-            double dist = std::stod(dist_str);
-            double time = std::stod(time_str);
+            int src = stoi(src_str);
+            int dst = stoi(dst_str);
+            double dist = stod(dist_str);
+            double time = stod(time_str);
 
-            // check nodes exist
             if (!nodeExists(src) || !nodeExists(dst)) {
-                std::cerr << "Warning: edge refers to non-existing node: "
-                          << src << " -> " << dst << std::endl;
+                cerr << "Warning: edge refers to missing node: "
+                     << src << " -> " << dst << endl;
                 continue;
             }
 
-            // add forward edge
-            auto e1 = std::make_shared<Edge>(src, dst, dist, time);
-            addEdge(e1);
-
-            // add reverse edge (undirected)
-            auto e2 = std::make_shared<Edge>(dst, src, dist, time);
-            addEdge(e2);
+            // two-way roads
+            addEdge(make_shared<Edge>(src, dst, dist, time));
+            addEdge(make_shared<Edge>(dst, src, dist, time));
         }
         catch (...) {
-            std::cerr << "Error parsing edge line: " << line << std::endl;
+            cerr << "Error parsing edge line: " << line << endl;
         }
     }
 

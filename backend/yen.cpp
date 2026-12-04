@@ -2,8 +2,10 @@
 #include <algorithm>
 #include <set>
 
-// Helper function to create a temporary graph with removed edges and nodes
-Graph createTemporaryGraph(const Graph& original_graph, const std::set<int>& nodes_to_remove, const std::set<std::pair<int, int>>& edges_to_remove) {
+using namespace std;
+
+// build graph copy without blocked nodes/edges
+Graph createTemporaryGraph(const Graph& original_graph, const set<int>& nodes_to_remove, const set<pair<int, int>>& edges_to_remove) {
     Graph temp_graph;
     for (const auto& pair : original_graph.getAllNodes()) {
         if (nodes_to_remove.find(pair.first) == nodes_to_remove.end()) {
@@ -24,17 +26,16 @@ Graph createTemporaryGraph(const Graph& original_graph, const std::set<int>& nod
     return temp_graph;
 }
 
-std::vector<PathResult> yenKShortestPaths(const Graph& graph, int start_node_id, int end_node_id, int k, bool use_traffic) {
-    std::vector<PathResult> shortest_paths;
+vector<PathResult> yenKShortestPaths(const Graph& graph, int start_node_id, int end_node_id, int k, bool use_traffic) {
+    vector<PathResult> shortest_paths;
     PathResult first_path = dijkstra(graph, start_node_id, end_node_id, use_traffic);
 
     if (first_path.node_ids.empty()) {
-        return shortest_paths; // No path found
+        return shortest_paths;
     }
 
     shortest_paths.push_back(first_path);
-
-    std::vector<PathResult> potential_paths;
+    vector<PathResult> potential_paths;
 
     for (int i = 1; i < k; ++i) {
         if (shortest_paths.size() < i) {
@@ -44,9 +45,10 @@ std::vector<PathResult> yenKShortestPaths(const Graph& graph, int start_node_id,
 
         for (size_t j = 0; j < previous_path.node_ids.size() - 1; ++j) {
             int spur_node = previous_path.node_ids[j];
-            std::vector<int> root_path(previous_path.node_ids.begin(), previous_path.node_ids.begin() + j + 1);
+            vector<int> root_path(previous_path.node_ids.begin(), previous_path.node_ids.begin() + j + 1);
 
-            std::set<std::pair<int, int>> edges_to_remove;
+            // block edges that share the same root path
+            set<pair<int, int>> edges_to_remove;
             for (const auto& path : shortest_paths) {
                 if (path.node_ids.size() > j) {
                     bool is_same_root = true;
@@ -62,7 +64,8 @@ std::vector<PathResult> yenKShortestPaths(const Graph& graph, int start_node_id,
                 }
             }
 
-            std::set<int> nodes_to_remove;
+            // keep paths loopless
+            set<int> nodes_to_remove;
             for (size_t l = 0; l < j; ++l) {
                 if (root_path[l] != spur_node) {
                     nodes_to_remove.insert(root_path[l]);
@@ -73,20 +76,19 @@ std::vector<PathResult> yenKShortestPaths(const Graph& graph, int start_node_id,
             PathResult spur_path = dijkstra(temp_graph, spur_node, end_node_id, use_traffic);
 
             if (!spur_path.node_ids.empty()) {
-                std::vector<int> total_path_nodes = root_path;
+                vector<int> total_path_nodes = root_path;
                 total_path_nodes.insert(total_path_nodes.end(), spur_path.node_ids.begin() + 1, spur_path.node_ids.end());
 
                 PathResult total_path;
                 total_path.node_ids = total_path_nodes;
-                
-                // Recalculate total distance and time for the new path
                 total_path.total_distance = 0.0;
                 total_path.total_time = 0.0;
+
                 for (size_t l = 0; l < total_path_nodes.size() - 1; ++l) {
                     int u = total_path_nodes[l];
-                    int v = total_path_nodes[l+1];
-                    for(const auto& edge : graph.getEdges(u)){
-                        if(edge->dest_id == v){
+                    int v = total_path_nodes[l + 1];
+                    for (const auto& edge : graph.getEdges(u)) {
+                        if (edge->dest_id == v) {
                             total_path.total_distance += edge->distance;
                             total_path.total_time += use_traffic ? edge->time * 1.5 : edge->time;
                             break;
@@ -95,7 +97,7 @@ std::vector<PathResult> yenKShortestPaths(const Graph& graph, int start_node_id,
                 }
 
                 bool path_exists = false;
-                for(const auto& p : potential_paths) {
+                for (const auto& p : potential_paths) {
                     if (p.node_ids == total_path.node_ids) {
                         path_exists = true;
                         break;
@@ -111,14 +113,14 @@ std::vector<PathResult> yenKShortestPaths(const Graph& graph, int start_node_id,
             break;
         }
 
-        std::sort(potential_paths.begin(), potential_paths.end(), [](const PathResult& a, const PathResult& b) {
+        sort(potential_paths.begin(), potential_paths.end(), [](const PathResult& a, const PathResult& b) {
             return a.total_time < b.total_time;
         });
 
         bool new_path_added = false;
-        for(const auto& p : potential_paths) {
+        for (const auto& p : potential_paths) {
             bool path_exists = false;
-            for(const auto& sp : shortest_paths) {
+            for (const auto& sp : shortest_paths) {
                 if (sp.node_ids == p.node_ids) {
                     path_exists = true;
                     break;
@@ -132,7 +134,7 @@ std::vector<PathResult> yenKShortestPaths(const Graph& graph, int start_node_id,
         }
 
         if (!new_path_added) {
-            break; // No new shortest paths found
+            break;
         }
     }
 
