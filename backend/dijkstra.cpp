@@ -2,6 +2,7 @@
 #include <queue>
 #include <limits>
 #include <unordered_map>
+#include<vector>
 #include <algorithm>
 
 using namespace std;
@@ -67,7 +68,7 @@ PathResult dijkstra(const Graph& graph, int start_node_id, int end_node_id, bool
     result.node_ids = path;
     result.total_time = distances[end_node_id];
 
-    // sum edge distances along path
+    // sum edge distances along pathHHH 
     result.total_distance = 0.0;
     for (size_t i = 0; i < path.size() - 1; ++i) {
         int u = path[i];
